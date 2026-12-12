@@ -5,6 +5,8 @@ from PyViCare.PyViCareUtils import PyViCareNotSupportedFeatureError
 from homeassistant.components.sensor import SensorEntity
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import EntityCategory
+from homeassistant.components.vicare.utils import get_device_identifier
+from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 
@@ -15,7 +17,7 @@ async def async_setup_entry(hass, config_entry, async_add_entities):
         if entry.state is not ConfigEntryState.LOADED:
             continue
         for device in entry.runtime_data.devices:
-            if device.coordinator is None or device.serial is None:
+            if device.coordinator is None:
                 continue
             sensor = BurnerFaultSensor(device)
             await hass.async_add_executor_job(sensor.read_code)
@@ -34,7 +36,9 @@ class BurnerFaultSensor(CoordinatorEntity, SensorEntity):
         """Bind to the gateway coordinator and its device."""
         super().__init__(device.coordinator)
         self._api = device.api
-        self._attr_unique_id = f"{device.serial}-burner-0-fault-code"
+        identifier = get_device_identifier(device.config, device.serial)
+        self._attr_unique_id = f"{identifier}-burner-0-fault-code"
+        self._attr_device_info = DeviceInfo(identifiers={("vicare", identifier)})
 
     async def async_added_to_hass(self):
         """Read each new snapshot before the coordinator publishes it."""
