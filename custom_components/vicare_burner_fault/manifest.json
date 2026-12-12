@@ -1,0 +1,15 @@
+{
+  "domain": "vicare_burner_fault",
+  "name": "ViCare burner fault",
+  "dependencies": [
+    "vicare"
+  ],
+  "iot_class": "cloud_polling",
+  "version": "0.1.0",
+  "config_flow": true,
+  "codeowners": [
+    "@MephistoJB"
+  ],
+  "documentation": "https://github.com/MephistoJB/ha-vicare-burner-fault",
+  "integration_type": "service"
+}
